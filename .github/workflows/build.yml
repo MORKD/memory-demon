@@ -9,7 +9,7 @@ jobs:
         include:
           - { name: Windows, os: windows-latest, target: Win64 }
           - { name: Android64, os: ubuntu-latest, target: Android64 }
-          - { name: iOS, os: ubuntu-latest, target: iOS }
+          - { name: iOS, os: macos-15-intel, target: iOS }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     steps:
