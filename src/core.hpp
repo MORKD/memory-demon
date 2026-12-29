@@ -77,7 +77,7 @@ inline std::array<uint32_t, 8> osSeed() {
     return key;
 }
 
-// true = floor spike is real (jump). false = ceiling spike is real (stay down).
+// Raw bit view of the generator.
 inline std::vector<bool> makePlan(std::array<uint32_t, 8> const& key, int length) {
     std::vector<bool> plan;
     std::array<uint32_t, 16> block{};
@@ -88,12 +88,10 @@ inline std::vector<bool> makePlan(std::array<uint32_t, 8> const& key, int length
     return plan;
 }
 
-constexpr float FIRST_X = 615.f;
 constexpr float UNIT = 30.f;       // one editor block
 constexpr float FLOOR_Y = 15.f;
 constexpr float CEILING_Y = 75.f;  // third block up
 
-inline float slotX(int i, int spacingBlocks) { return FIRST_X + i * spacingBlocks * UNIT; }
 
 // Object keys: 1=id, 2=x, 3=y, 5=flip vertically, 32=scale, 121=no touch.
 inline std::string spike(float x, float y, bool ceiling, bool real, int hintPercent) {
@@ -112,12 +110,100 @@ inline std::string spike(float x, float y, bool ceiling, bool real, int hintPerc
     return s + ";";
 }
 
-inline std::string levelObjects(std::vector<bool> const& plan, int spacingBlocks, int hintPercent) {
-    std::string out;
-    for (size_t i = 0; i < plan.size(); i++) {
-        float x = slotX(static_cast<int>(i), spacingBlocks);
-        out += spike(x, FLOOR_Y, false, plan[i], hintPercent);
-        out += spike(x, CEILING_Y, true, !plan[i], hintPercent);
+// Unbiased numbers from the ChaCha20 stream.
+struct Stream {
+    std::array<uint32_t, 8> key;
+    uint32_t id, counter = 0;
+    int used = 16;
+    std::array<uint32_t, 16> block{};
+    uint32_t next() {
+        if (used == 16) { block = chachaBlock(key, counter++, {id, 0, 0}); used = 0; }
+        return block[used++];
+    }
+    uint32_t below(uint32_t n) { // rejection sampling: no modulo bias
+        uint32_t limit = (0u - n) % n, v;
+        do { v = next(); } while (v < limit);
+        return v % n;
+    }
+};
+
+struct Config {
+    int cycles = 2, minSeconds = 30, maxSeconds = 60, length = 12, spacing = 8;
+    int hintPercent = 8, maxSpikes = 3;
+    bool decoHint = true;
+};
+struct Slot { int x; bool jump; };
+struct Level { std::string objects; std::vector<Slot> slots; };
+
+constexpr float SPEED = 311.58f; // units per second at normal speed
+
+inline std::string num(int v) { return std::to_string(v); }
+
+inline std::string color(int x, int channel, int r, int g, int b, char const* seconds) {
+    return "1,899,2," + num(x) + ",3,450,7," + num(r) + ",8," + num(g) + ",9," + num(b) +
+           ",10," + seconds + ",23," + num(channel) + ",35,1;";
+}
+inline std::string zoom(int x, char const* amount) {
+    return "1,1913,2," + num(x) + ",3,510,10,0.8,371," + amount + ";";
+}
+inline std::string shake(int x) {
+    return "1,1520,2," + num(x) + ",3,570,10,0.3,75,2;";
+}
+// Decoration: never collides.
+inline std::string deco(int id, int x, int y, char const* scale, int channel) {
+    return "1," + num(id) + ",2," + num(x) + ",3," + num(y) + ",121,1,32," + scale +
+           ",21," + num(channel) + ",22," + num(channel) + ";";
+}
+// A solid spike or block, plus two faded echoes that show it early.
+inline std::string obstacle(int id, int x) {
+    return "1," + num(id) + ",2," + num(x) + ",3,15;" +
+           deco(id, x - 240, 165, "0.6", 1) + deco(id, x - 480, 255, "0.4", 2);
+}
+
+inline Level buildLevel(std::array<uint32_t, 8> const& key, Config c) {
+    Level out;
+    Stream layout{key, 1}, memory{key, 2};
+    std::string& o = out.objects;
+    o += color(15, 1, 90, 110, 170, "0") + color(15, 2, 50, 60, 110, "0");
+    o += color(15, 1000, 40, 70, 160, "0") + color(15, 1001, 20, 40, 100, "0");
+
+    int x = 615;
+    int range = c.maxSeconds > c.minSeconds ? c.maxSeconds - c.minSeconds + 1 : 1;
+    for (int cycle = 0; cycle < c.cycles; cycle++) {
+        int seconds = c.minSeconds + static_cast<int>(layout.below(range));
+        int end = x + static_cast<int>(seconds * SPEED);
+        while (x < end) { // normal gameplay
+            int pick = static_cast<int>(layout.below(10));
+            if (pick >= 8) {
+                o += obstacle(1, x);
+                x += 30;
+            } else {
+                int count = pick < 4 ? 1 : pick < 7 ? 2 : 3;
+                if (count > c.maxSpikes) count = c.maxSpikes;
+                for (int i = 0; i < count; i++) o += obstacle(8, x + i * 30);
+                x += count * 30;
+            }
+            x += (5 + static_cast<int>(layout.below(4))) * 30;
+        }
+
+        // Transition in: darken, zoom, shake.
+        o += color(x, 1000, 25, 10, 50, "1") + color(x, 1001, 15, 5, 35, "1");
+        o += zoom(x, "1.15") + shake(x);
+        x += 300;
+        for (int i = 0; i < c.length; i++) {
+            bool jump = memory.below(2) == 1;
+            out.slots.push_back({x, jump});
+            o += spike(x, FLOOR_Y, false, jump, c.hintPercent);
+            o += spike(x, CEILING_Y, true, !jump, c.hintPercent);
+            // Deco clue: the small square leans left for jump, right for stay.
+            if (c.decoHint) o += deco(1, jump ? x - 30 : x + 30, 135, "0.2", 1);
+            x += c.spacing * 30;
+        }
+
+        // Transition out.
+        o += color(x, 1000, 40, 70, 160, "1") + color(x, 1001, 20, 40, 100, "1");
+        o += zoom(x, "1.00") + shake(x);
+        x += 300;
     }
     return out;
 }

@@ -1,27 +1,23 @@
-# Memory Demon (v0.1, cube only)
+# Memory Demon (v0.2, cube only)
 
-Every choice has a floor spike and a ceiling spike. One is real.
+Normal cube gameplay (30 to 60 s), then a short memory part, repeated.
+
+**Memory part:** each choice has a floor spike and a ceiling spike. One is real.
 Floor real: jump. Ceiling real: stay down.
-
-## Build (no local tools needed)
-1. Create a GitHub repository and upload everything here, including `.github`.
-2. Open the Actions tab and wait for the build.
-3. Download the artifact and put the `.geode` file in `Geometry Dash/geode/mods`.
+**Clues:** fake spikes are slightly smaller, and a small square leans left for
+jump and right for stay. Both can be turned off.
 
 ## Use
-1. Create a new empty level, open the editor, pause, press **Memory**.
-2. Save, then play. Turn on Practice and press **J** for the indicator.
+1. Install the `.geode` from the Actions tab.
+2. New empty level, open the editor, pause, press **Memory**.
+3. Save and play. In Practice, turn the indicator on from the pause menu (or J).
 
-## Seed
-Leave empty for your system's random generator. For a quantum seed, paste
-at least 64 hex characters from CURBy or ANU Quantum Numbers. The mod does
-not download it. The seed used is written to the Geode log. The same seed
-and settings give the same level. A public seed means others could work out
-the answers.
+## Quantum numbers
+Paste a free API key from quantumnumbers.anu.edu.au into the mod settings.
+Without a key the mod uses ordinary system randomness and says so.
 
-## First test
-- Running under a ceiling spike is safe.
-- Fake spikes do not kill; real ones do.
-- One jump clears a real floor spike.
-- A jump that clears the floor spike hits a real ceiling spike.
-- The indicator matches the level and hides outside Practice.
+## Playtest checklist
+- Fake spikes and faded echoes do not kill.
+- Every spike group in the normal parts can be jumped.
+- Zoom, colour change and shake happen at the start and end of memory parts.
+- The indicator matches the level and only shows in Practice.

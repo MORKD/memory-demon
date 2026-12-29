@@ -8,14 +8,79 @@
     },
     "id": "creator.memory-demon",
     "name": "Memory Demon",
-    "version": "v0.1.0",
+    "version": "v0.2.0",
     "developer": "creator",
-    "description": "Generates a random cube memory demon with a practice-only indicator.",
+    "description": "Cube sections followed by memory parts, with a practice-only indicator.",
     "settings": {
-        "length": { "type": "int", "name": "Memory length", "default": 30, "min": 5, "max": 300 },
-        "spacing": { "type": "int", "name": "Blocks between choices", "default": 8, "min": 6, "max": 20 },
-        "hint": { "type": "int", "name": "Tiny hint (% smaller fake spikes)", "default": 8, "min": 0, "max": 25 },
-        "seed": { "type": "string", "name": "Quantum seed (64+ hex)", "default": "" },
-        "toggle-indicator": { "type": "keybind", "name": "Show or hide indicator", "default": "J", "category": "gameplay" }
+        "cycles": {
+            "type": "int",
+            "name": "Normal + memory rounds",
+            "default": 2,
+            "min": 1,
+            "max": 6
+        },
+        "min-seconds": {
+            "type": "int",
+            "name": "Shortest normal part (s)",
+            "default": 30,
+            "min": 10,
+            "max": 120
+        },
+        "max-seconds": {
+            "type": "int",
+            "name": "Longest normal part (s)",
+            "default": 60,
+            "min": 10,
+            "max": 120
+        },
+        "max-spikes": {
+            "type": "int",
+            "name": "Most spikes in a row",
+            "default": 3,
+            "min": 1,
+            "max": 3
+        },
+        "length": {
+            "type": "int",
+            "name": "Choices per memory part",
+            "default": 12,
+            "min": 4,
+            "max": 60
+        },
+        "spacing": {
+            "type": "int",
+            "name": "Blocks between choices",
+            "default": 8,
+            "min": 6,
+            "max": 20
+        },
+        "hint": {
+            "type": "int",
+            "name": "Tiny hint (% smaller fake spikes)",
+            "default": 8,
+            "min": 0,
+            "max": 25
+        },
+        "deco-hint": {
+            "type": "bool",
+            "name": "Small deco clue",
+            "default": true
+        },
+        "anu-key": {
+            "type": "string",
+            "name": "ANU Quantum Numbers API key",
+            "default": ""
+        },
+        "seed": {
+            "type": "string",
+            "name": "Quantum seed (64+ hex)",
+            "default": ""
+        },
+        "toggle-indicator": {
+            "type": "keybind",
+            "name": "Show or hide indicator",
+            "default": "J",
+            "category": "gameplay"
+        }
     }
 }
