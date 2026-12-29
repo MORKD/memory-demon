@@ -1,0 +1,21 @@
+{
+    "geode": "6.2.0",
+    "gd": {
+        "win": "2.2091",
+        "android": "2.2091",
+        "mac": "2.2091",
+        "ios": "2.2091"
+    },
+    "id": "creator.memory-demon",
+    "name": "Memory Demon",
+    "version": "v0.1.0",
+    "developer": "creator",
+    "description": "Generates a random cube memory demon with a practice-only indicator.",
+    "settings": {
+        "length": { "type": "int", "name": "Memory length", "default": 30, "min": 5, "max": 300 },
+        "spacing": { "type": "int", "name": "Blocks between choices", "default": 8, "min": 6, "max": 20 },
+        "hint": { "type": "int", "name": "Tiny hint (% smaller fake spikes)", "default": 8, "min": 0, "max": 25 },
+        "seed": { "type": "string", "name": "Quantum seed (64+ hex)", "default": "" },
+        "toggle-indicator": { "type": "keybind", "name": "Show or hide indicator", "default": "J", "category": "gameplay" }
+    }
+}
